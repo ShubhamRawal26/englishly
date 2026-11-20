@@ -10,6 +10,8 @@
   --bg-surface-elevated: #FFFFFF;
   --bg-subtle: #F3EFEA;
   --bg-hover: #ECE7E1;
+  --bg-nav: rgba(250, 248, 245, 0.92);
+  --bg-overlay: rgba(28, 25, 23, 0.4);
 
   --border-subtle: #E8E4DC;
   --border-strong: #D6D0C5;
@@ -49,6 +51,110 @@
   /* Transitions */
   --transition-fast: 150ms cubic-bezier(0.16, 1, 0.3, 1);
   --transition-smooth: 240ms cubic-bezier(0.16, 1, 0.3, 1);
+
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   Dark Theme Definition (Warm Midnight Editorial)
+   ========================================================================== */
+[data-theme="dark"],
+:root[data-theme="dark"] {
+  --bg-canvas: #161514;
+  --bg-surface: #201E1C;
+  --bg-surface-elevated: #282523;
+  --bg-subtle: #292624;
+  --bg-hover: #33302C;
+  --bg-nav: rgba(22, 21, 20, 0.92);
+  --bg-overlay: rgba(0, 0, 0, 0.65);
+
+  --border-subtle: #332F2A;
+  --border-strong: #4A453E;
+  --border-focus: #E7E3DC;
+
+  --text-primary: #F5F3EF;
+  --text-secondary: #A8A39A;
+  --text-tertiary: #78736B;
+  --text-inverse: #161514;
+
+  --ink-primary: #F5F3EF;
+  --ink-secondary: #E3DFD7;
+  --brand-green: #4ADE80;
+  --brand-green-bg: #142B20;
+  --brand-green-border: #23503A;
+
+  --mistake-red: #F87171;
+  --mistake-red-bg: #2E1715;
+  --mistake-red-border: #572421;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 16px -2px rgba(0, 0, 0, 0.45), 0 2px 6px -1px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 12px 32px -4px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg-canvas: #161514;
+    --bg-surface: #201E1C;
+    --bg-surface-elevated: #282523;
+    --bg-subtle: #292624;
+    --bg-hover: #33302C;
+    --bg-nav: rgba(22, 21, 20, 0.92);
+    --bg-overlay: rgba(0, 0, 0, 0.65);
+
+    --border-subtle: #332F2A;
+    --border-strong: #4A453E;
+    --border-focus: #E7E3DC;
+
+    --text-primary: #F5F3EF;
+    --text-secondary: #A8A39A;
+    --text-tertiary: #78736B;
+    --text-inverse: #161514;
+
+    --ink-primary: #F5F3EF;
+    --ink-secondary: #E3DFD7;
+    --brand-green: #4ADE80;
+    --brand-green-bg: #142B20;
+    --brand-green-border: #23503A;
+
+    --mistake-red: #F87171;
+    --mistake-red-bg: #2E1715;
+    --mistake-red-border: #572421;
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 4px 16px -2px rgba(0, 0, 0, 0.45), 0 2px 6px -1px rgba(0, 0, 0, 0.25);
+    --shadow-lg: 0 12px 32px -4px rgba(0, 0, 0, 0.65), 0 4px 12px -2px rgba(0, 0, 0, 0.35);
+
+    color-scheme: dark;
+  }
+}
+
+/* Theme Toggle Icon State */
+.theme-icon-sun {
+  display: none;
+}
+.theme-icon-moon {
+  display: block;
+}
+
+[data-theme="dark"] .theme-icon-sun,
+:root[data-theme="dark"] .theme-icon-sun {
+  display: block;
+}
+[data-theme="dark"] .theme-icon-moon,
+:root[data-theme="dark"] .theme-icon-moon {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-icon-sun {
+    display: block;
+  }
+  :root:not([data-theme="light"]) .theme-icon-moon {
+    display: none;
+  }
 }
 
 /* Reset & Box Sizing */
@@ -75,6 +181,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color var(--transition-smooth), color var(--transition-smooth);
 }
 
 /* Base App Wrapper (Optimized for Mobile, Elegant on Desktop) */
@@ -702,8 +809,9 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(28, 25, 23, 0.4);
+  background-color: var(--bg-overlay);
   backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
   z-index: 999;
   align-items: center;
   justify-content: center;
@@ -795,8 +903,9 @@ body {
   left: 0;
   right: 0;
   height: 64px;
-  background-color: rgba(250, 248, 245, 0.92);
+  background-color: var(--bg-nav);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-top: 1px solid var(--border-subtle);
   display: flex;
   align-items: center;

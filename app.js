@@ -50,6 +50,7 @@
   // 1. Initialization
   // =========================================================================
   function init() {
+    setupTheme();
     setupEventListeners();
     setupSpeechRecognition();
     setupTextCounter();
@@ -87,6 +88,64 @@
       statusText.textContent = label;
       cloudStatus.title = "Operating in offline local storage mode";
     }
+  }
+
+  // =========================================================================
+  // 2b. Theme Management (Dark Mode)
+  // =========================================================================
+  function setupTheme() {
+    const btnThemeToggle = document.getElementById('btn-theme-toggle');
+    if (!btnThemeToggle) return;
+
+    function getCurrentTheme() {
+      const explicit = document.documentElement.getAttribute('data-theme');
+      if (explicit === 'dark' || explicit === 'light') return explicit;
+      return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+
+    function applyTheme(theme, save) {
+      if (save === undefined) save = true;
+      document.documentElement.setAttribute('data-theme', theme);
+      if (save) {
+        try {
+          localStorage.setItem('englishly_theme', theme);
+        } catch (e) {}
+      }
+      updateThemeAria(theme);
+    }
+
+    function updateThemeAria(theme) {
+      const isDark = theme === 'dark';
+      const label = isDark ? "Switch to light mode" : "Switch to dark mode";
+      btnThemeToggle.setAttribute('aria-label', label);
+      btnThemeToggle.setAttribute('title', label);
+
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) {
+        metaTheme.setAttribute('content', isDark ? '#161514' : '#FAF8F5');
+      }
+    }
+
+    // Toggle on click
+    btnThemeToggle.addEventListener('click', () => {
+      const current = getCurrentTheme();
+      const next = current === 'dark' ? 'light' : 'dark';
+      applyTheme(next, true);
+    });
+
+    // Listen to OS theme changes if user hasn't explicitly saved a preference
+    if (window.matchMedia) {
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        try {
+          if (!localStorage.getItem('englishly_theme')) {
+            applyTheme(e.matches ? 'dark' : 'light', false);
+          }
+        } catch (err) {}
+      });
+    }
+
+    // Initialize aria label and meta tag based on current active theme
+    updateThemeAria(getCurrentTheme());
   }
 
   // =========================================================================
