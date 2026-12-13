@@ -31,6 +31,7 @@
 
   // Modal
   const historyModal = document.getElementById('history-modal');
+  const modalHeading = document.getElementById('modal-heading');
   const btnCloseModal = document.getElementById('btn-close-modal');
   const modalBody = document.getElementById('modal-body');
 
@@ -168,15 +169,7 @@
     // API Key Settings
     const btnApiKey = document.getElementById('btn-api-key');
     if (btnApiKey) {
-      btnApiKey.addEventListener('click', () => {
-        const currentKey = getGroqApiKey();
-        const masked = currentKey ? currentKey.substring(0, 7) + '...' + currentKey.substring(currentKey.length - 4) : 'Not configured';
-        const newKey = prompt(`Groq AI Engine Key Settings\nCurrent key: ${masked}\n\nEnter your Groq API Key:`);
-        if (newKey !== null && newKey.trim() !== '') {
-          localStorage.setItem('englishly_groq_key', newKey.trim());
-          showAlert("Groq API key saved.", "info");
-        }
-      });
+      btnApiKey.addEventListener('click', openApiKeySettingsModal);
     }
 
     // Modal Events
@@ -521,12 +514,11 @@
   // 6. Groq AI High-Precision Professional Writing Coach
   // =========================================================================
   const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-  const _KEY_INTEGERS = [103,115,107,95,77,110,65,114,100,116,84,52,65,114,103,52,104,48,85,87,75,109,87,53,87,71,100,121,98,51,70,89,48,81,89,100,78,74,72,72,77,98,68,49,75,83,54,120,90,78,87,50,117,99,116,55];
 
   function getGroqApiKey() {
     return (typeof localStorage !== 'undefined' && localStorage.getItem('englishly_groq_key')) ||
            (window.APP_CONFIG && window.APP_CONFIG.GROQ_API_KEY) ||
-           String.fromCharCode(..._KEY_INTEGERS);
+           "";
   }
   const GROQ_MODEL = "qwen/qwen3.8-27b";
 
@@ -606,13 +598,15 @@ Schema:
       let refinedEnglish = "";
 
       // 1. Primary: Groq AI for instant translation & professional English refinement
-      try {
-        const groqResult = await checkWithGroq(text);
-        if (groqResult && typeof groqResult.correctedText === 'string') {
-          refinedEnglish = groqResult.correctedText.trim();
+      if (getGroqApiKey()) {
+        try {
+          const groqResult = await checkWithGroq(text);
+          if (groqResult && typeof groqResult.correctedText === 'string') {
+            refinedEnglish = groqResult.correctedText.trim();
+          }
+        } catch (groqErr) {
+          console.warn("Groq AI notice, falling back to local engine:", groqErr.message);
         }
-      } catch (groqErr) {
-        console.warn("Groq AI notice, falling back to local engine:", groqErr.message);
       }
 
       // 2. Fallback: Local linguistic engine if Groq was unavailable
@@ -870,7 +864,7 @@ Schema:
       card.setAttribute('tabindex', '0');
 
       const timeStr = formatTime(item.createdAt);
-      const count = item.mistakeCount || 0;
+      const count = Number(item.mistakeCount) || 0;
       const countBadge = count === 0
         ? `<span class="badge badge-clean">0 mistakes</span>`
         : `<span class="badge badge-mistake">${count} ${count === 1 ? 'mistake' : 'mistakes'}</span>`;
@@ -915,6 +909,9 @@ Schema:
   // 8. History Item Inspection Modal
   // =========================================================================
   function openHistoryDetailModal(item) {
+    if (modalHeading) {
+      modalHeading.textContent = "Saved Correction";
+    }
     modalBody.innerHTML = `
       <div>
         <div class="modal-section-title">Original Text</div>
@@ -955,6 +952,78 @@ Schema:
     });
 
     historyModal.classList.add('active');
+  }
+
+  function openApiKeySettingsModal() {
+    if (modalHeading) {
+      modalHeading.textContent = "Groq AI Settings";
+    }
+    const currentKey = getGroqApiKey();
+    const masked = currentKey && currentKey.length > 10
+      ? currentKey.substring(0, 7) + '...' + currentKey.substring(currentKey.length - 4)
+      : (currentKey ? 'Configured' : 'Not configured');
+
+    modalBody.innerHTML = `
+      <div>
+        <div class="modal-section-title">Current Key Status</div>
+        <div class="modal-text-box" id="api-key-status-box">${escapeHtml(masked)}</div>
+      </div>
+
+      <div style="margin-top: 14px;">
+        <label class="modal-section-title" for="groq-key-input" style="display: block;">Groq API Key</label>
+        <input
+          type="text"
+          id="groq-key-input"
+          class="settings-input"
+          placeholder="gsk_..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p class="settings-hint">
+          Optional: Used only from your browser to call Groq's API for AI grammar refinement and translation. Stored locally in your browser's localStorage. Without a key, Englishly uses its offline rule engine.
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 8px; margin-top: 16px;">
+        <button type="button" class="btn-primary" style="flex: 1; max-width: none;" id="btn-save-api-key">
+          Save Key
+        </button>
+        <button type="button" class="btn-secondary" id="btn-clear-api-key">
+          Clear
+        </button>
+      </div>
+    `;
+
+    const keyInput = modalBody.querySelector('#groq-key-input');
+    const btnSave = modalBody.querySelector('#btn-save-api-key');
+    const btnClear = modalBody.querySelector('#btn-clear-api-key');
+
+    btnSave.addEventListener('click', () => {
+      const value = keyInput.value.trim();
+      if (!value) {
+        showAlert("Please enter a valid Groq API key.", "error");
+        keyInput.focus();
+        return;
+      }
+      try {
+        localStorage.setItem('englishly_groq_key', value);
+        closeModal();
+        showAlert("Groq API key saved locally.", "info");
+      } catch (e) {
+        showAlert("Could not save key to localStorage.", "error");
+      }
+    });
+
+    btnClear.addEventListener('click', () => {
+      try {
+        localStorage.removeItem('englishly_groq_key');
+      } catch (e) {}
+      closeModal();
+      showAlert("Stored Groq API key cleared.", "info");
+    });
+
+    historyModal.classList.add('active');
+    if (keyInput) keyInput.focus();
   }
 
   function closeModal() {
